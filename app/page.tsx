@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ServiceCard from "@/components/ServiceCard";
 import { services, site } from "@/lib/site";
 
@@ -13,12 +14,12 @@ export default function Home() {
           <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600">
             {site.description}
           </p>
-          <a
-            href="#contact"
+          <Link
+            href="/quote"
             className="mt-8 inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark"
           >
             Get a free quote
-          </a>
+          </Link>
         </div>
       </section>
 

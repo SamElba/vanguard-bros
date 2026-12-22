@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { signOut } from "./actions";
 
@@ -13,20 +14,26 @@ export const instant = false;
 
 // Wraps every page under /admin with a small admin bar.
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  const { user, role } = await requireAdmin();
+  const { name, role } = await requireAdmin();
 
   return (
     <div>
       <div className="border-b border-gray-200 bg-gray-50">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3 text-sm">
-          <span>
-            Signed in as <strong>{user.email}</strong> ({role})
-          </span>
-          <form action={signOut}>
-            <button type="submit" className="font-medium text-gray-600 hover:text-red-600">
-              Sign out
-            </button>
-          </form>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm">
+          <nav className="flex gap-4 font-medium">
+            <Link href="/admin" className="hover:text-brand">Requests</Link>
+            <Link href="/admin/reports" className="hover:text-brand">Reports</Link>
+          </nav>
+          <div className="flex items-center gap-4">
+            <span>
+              <strong>{name}</strong> <span className="text-gray-500">({role})</span>
+            </span>
+            <form action={signOut}>
+              <button type="submit" className="font-medium text-gray-600 hover:text-red-600">
+                Sign out
+              </button>
+            </form>
+          </div>
         </div>
       </div>
       {children}

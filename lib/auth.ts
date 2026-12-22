@@ -18,12 +18,15 @@ export async function requireAdmin() {
   // 2. Is this person on the admins list, and still active?
   const { data: admin } = await supabase
     .from("admins")
-    .select("role, active")
+    .select("role, active, display_name")
     .eq("user_id", user.id)
     .maybeSingle();
  
   if (!admin || !admin.active) redirect("/login?error=no-access");
  
-  return { supabase, user, role: admin.role as AdminRole };
+  // Show their name if they have one, otherwise fall back to their email.
+  const name: string = admin.display_name || user.email || "Admin";
+ 
+  return { supabase, user, name, role: admin.role as AdminRole };
 }
  

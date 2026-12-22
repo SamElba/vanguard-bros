@@ -28,16 +28,17 @@ export default function QuoteForm() {
   const [photos, setPhotos] = useState<File[]>([]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); // stop the browser's default "reload the page" behaviour
+    event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setSending(true);
-    setError("");
 
     // Check the phone number before uploading anything.
     const phone = String(form.get("phone") ?? "").trim();
     if (phone && !isValidPhone(phone)) {
       return setError("Please enter a valid 10-digit phone number, like 416-555-0123.");
     }
+
+    setSending(true);   // ← only lock the button AFTER every check has passed
+    setError("");
 
     // 1. Upload photos straight from the browser to Supabase Storage.
     //    Each gets a random name so two people's "lawn.jpg" never collide.

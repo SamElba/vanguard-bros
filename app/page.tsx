@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ServiceCard from "@/components/ServiceCard";
 import { services, site } from "@/lib/site";
+import FeaturedWork from "@/components/FeaturedWork";
 
 export default function Home() {
   return (
@@ -32,6 +33,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+      
+      <FeaturedWork />
 
       {/* Contact: becomes the quote form in step 2 */}
       <section id="contact" className="bg-gray-50">

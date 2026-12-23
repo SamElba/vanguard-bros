@@ -150,6 +150,16 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
         </div>
       </div>
 
+      {/* A finished job is a marketing opportunity: one click to show it off. */}
+      {details?.outcome === "done" && (
+        <Link
+          href={`/admin/gallery/new?quote=${request.id}`}
+          className="mt-6 inline-block rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-green-50"
+        >
+          📸 Add this job to the gallery
+        </Link>
+      )}
+
       {showCloseForm && (
         <div className="mt-6">
           <CloseJobForm id={request.id} details={details} today={todayInToronto()} />

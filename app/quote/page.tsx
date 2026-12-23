@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/lib/site";
 import QuoteForm from "./QuoteForm";
 
+
 export const metadata: Metadata = {
   title: `Free quote | ${site.name}`,
   description: `Request a free lawn care quote from ${site.name}.`,

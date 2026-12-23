@@ -8,6 +8,11 @@ export const site = {
   serviceArea: "Londn Ontario",
   phone: "(519) 868-7716",
   email: "testemail@gmail.com",
+  logo: {
+    mark: "/logo-mark.svg",
+    fullImage: null as string | null,
+    tagline: "Lawn care · Cleanups · Snow",
+  },
 };
 
 export type Service = {

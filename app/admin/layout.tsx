@@ -22,6 +22,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm">
           <nav className="flex gap-4 font-medium">
             <Link href="/admin" className="hover:text-brand">Requests</Link>
+            <Link href="/admin/gallery" className="hover:text-brand">Gallery</Link>
             <Link href="/admin/reports" className="hover:text-brand">Reports</Link>
           </nav>
           <div className="flex items-center gap-4">

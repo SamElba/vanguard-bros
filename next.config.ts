@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
-
+ 
 const nextConfig: NextConfig = {
   /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
   cacheComponents: true,
   partialPrefetching: true,
+  // Allow next/image to load and shrink photos from your Supabase storage.
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -16,5 +19,6 @@ const nextConfig: NextConfig = {
     },
   },
 };
-
+ 
 export default nextConfig;
+ 

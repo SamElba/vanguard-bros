@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
+/* Your brand colours. Tailwind turns these into classes like
+   bg-brand, text-brand and hover:bg-brand-dark. */
 @theme {
-  --color-brand: #2f7d32;
-  --color-brand-dark: #1b5e20;
-  --font-sans: var(--font-geist-sans);
+  --color-brand: #166534;
+  --color-brand-dark: #14532d;
+  --font-sans: var(--font-inter);
 }
 
 body {

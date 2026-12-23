@@ -51,6 +51,8 @@ export type QuoteDetails = {
   quote_id: string;
   estimated_price: number | null;
   agreed_date: string | null; // "YYYY-MM-DD"
+  start_time: string | null; // "09:30:00"
+  assigned_to: string | null; // an admin's user_id
   final_price: number | null;
   internal_notes: string | null;
   outcome: "done" | "not_done" | null;
@@ -73,4 +75,24 @@ export function formatMoney(amount: number | null | undefined) {
 // Today's date in Toronto as "YYYY-MM-DD" (the server itself runs on UTC).
 export function todayInToronto() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+}
+
+// A team member, for "Assigned to" menus and the schedule.
+export type TeamMember = { user_id: string; display_name: string | null; active: boolean };
+
+// "14:30:00" -> "2:30 PM"
+export function formatTime(time: string | null) {
+  if (!time) return "";
+  const [h, m] = time.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+// "2026-06-14" -> "Sunday, June 14". (Noon UTC so the day never shifts.)
+export function formatDay(day: string) {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-CA", {
+    timeZone: "UTC",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
 }

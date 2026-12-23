@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileCallBar from "@/components/MobileCallBar";
+import { siteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -12,10 +13,20 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// This is what shows in the browser tab and in Google results.
+// This is what shows in the browser tab, in Google results, and in the
+// preview card when someone shares your link in a text or on social media.
 export const metadata: Metadata = {
-  title: `${site.name} | Lawn Care`,
+  metadataBase: new URL(siteUrl), // turns "/hero.jpg" into a full link
+  title: `${site.name} | Lawn Care in ${site.serviceArea}`,
   description: site.description,
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    title: `${site.name} | Lawn Care`,
+    description: site.description,
+    images: [{ url: site.heroImage, alt: `A lawn cut by ${site.name}` }],
+    locale: "en_CA",
+  },
 };
 
 // The layout wraps every page. {children} is where the current page goes.

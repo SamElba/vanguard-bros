@@ -49,6 +49,22 @@ function date(formData: FormData, field: string, label: string): string | null {
   return raw;
 }
 
+// "" -> null, "09:30" -> "09:30", anything else -> error
+function time(formData: FormData, field: string, label: string): string | null {
+  const raw = String(formData.get(field) ?? "").trim();
+  if (raw === "") return null;
+  if (!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(raw)) throw new InvalidField(`${label} isn't a valid time.`);
+  return raw;
+}
+
+// "" -> null, otherwise it must look like a user id
+function userId(formData: FormData, field: string): string | null {
+  const raw = String(formData.get(field) ?? "").trim();
+  if (raw === "") return null;
+  if (!/^[0-9a-f-]{36}$/.test(raw)) throw new InvalidField("Pick someone from the list.");
+  return raw;
+}
+
 // Saves (creates or updates) the staff-only details for one request.
 async function saveDetails(id: string, values: Record<string, unknown>): Promise<FormState> {
   const { supabase, user } = await requireAdmin();
@@ -64,6 +80,7 @@ async function saveDetails(id: string, values: Record<string, unknown>): Promise
 
   revalidatePath(`/admin/requests/${id}`);
   revalidatePath("/admin/reports");
+  revalidatePath("/admin/schedule");
   return { ok: true, message: "Saved." };
 }
 
@@ -76,6 +93,8 @@ export async function saveJobDetails(id: string, _prev: FormState, formData: For
     return await saveDetails(id, {
       estimated_price: money(formData, "estimated_price", "Estimated price"),
       agreed_date: date(formData, "agreed_date", "Agreed date"),
+      start_time: time(formData, "start_time", "Start time"),
+      assigned_to: userId(formData, "assigned_to"),
       final_price: money(formData, "final_price", "Final price"),
       internal_notes: notes || null,
     });

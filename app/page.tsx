@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import FAQ from "@/components/FAQ";
 import FeaturedWork from "@/components/FeaturedWork";
 import Icon from "@/components/icons";
 import Reveal from "@/components/Reveal";
+import Reviews from "@/components/Reviews";
 import ServiceCard from "@/components/ServiceCard";
+import { localBusinessJsonLd } from "@/lib/seo";
 import { services, site } from "@/lib/site";
 
 const steps = [
@@ -15,6 +18,13 @@ const steps = [
 export default function Home() {
   return (
     <>
+      {/* Facts about the business for Google (invisible to visitors). The replace()
+          stops any "<" in the text from being read as the end of the script. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd()).replace(/</g, "\\u003c") }}
+      />
+
       {/* ---------- Hero: big photo, headline, two buttons ---------- */}
       <section className="relative isolate overflow-hidden">
         <Image
@@ -110,6 +120,9 @@ export default function Home() {
         <FeaturedWork />
       </div>
 
+      {/* ---------- Reviews (hidden until you approve one) ---------- */}
+      <Reviews />
+
       {/* ---------- Meet the team ---------- */}
       <section id="about" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-20">
         <Reveal>
@@ -155,6 +168,11 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* ---------- FAQ (edit the questions in lib/faq.ts) ---------- */}
+      <div className="bg-gray-50">
+        <FAQ />
+      </div>
 
       {/* ---------- Final call to action ---------- */}
       <section className="bg-brand-dark">

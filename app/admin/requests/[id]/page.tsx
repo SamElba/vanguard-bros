@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import Stars from "@/components/Stars";
 import { requireAdmin } from "@/lib/auth";
+import type { Review } from "@/lib/reviews";
 import { updateStatus } from "../../actions";
+import { createReviewLink } from "../../reviews/actions";
 import StatusBadge from "../../StatusBadge";
 import {
   formatDate,
@@ -9,9 +13,11 @@ import {
   todayInToronto,
   type QuoteDetails,
   type QuoteRequest,
+  type TeamMember,
 } from "../../requests";
 import CloseJobForm from "./CloseJobForm";
 import JobDetailsForm from "./JobDetailsForm";
+import ReviewLink from "./ReviewLink";
 
 const UUID_PATTERN = /^[0-9a-f-]{36}$/;
 
@@ -33,6 +39,24 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
     .eq("quote_id", id)
     .maybeSingle();
   const details = detailsRow as QuoteDetails | null;
+
+  // Active team members, for the "Assigned to" menu.
+  const { data: teamRows } = await supabase
+    .from("admins")
+    .select("user_id, display_name, active")
+    .eq("active", true)
+    .order("display_name");
+  const team = (teamRows ?? []) as TeamMember[];
+
+  // This job's review link, if one was made.
+  const { data: reviewRow } = await supabase.from("reviews").select("*").eq("quote_id", id).maybeSingle();
+  const review = reviewRow as Review | null;
+
+  // Build the review link from the address you're on right now, so on your
+  // computer it's http://localhost:3000/... and on the live site it's the real one.
+  const h = await headers();
+  const host = h.get("host") ?? "vanguard-bros.vercel.app";
+  const origin = `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
 
   // Show the close form if "Close request..." was clicked (?close=1) or it's already closed.
   const { close } = await searchParams;
@@ -116,7 +140,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
 
       {/* Staff-only details, between the photos and the status. */}
       <div className="mt-8">
-        <JobDetailsForm id={request.id} details={details} />
+        <JobDetailsForm id={request.id} details={details} team={team} />
       </div>
 
       {/* Status buttons. Each is a tiny form that calls updateStatus with its own status.
@@ -158,6 +182,36 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
         >
           📸 Add this job to the gallery
         </Link>
+      )}
+
+      {/* Finished job: ask the customer for a review. */}
+      {details?.outcome === "done" && (
+        <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+          <h2 className="text-lg font-semibold">⭐ Review</h2>
+          {!review && (
+            <form action={createReviewLink.bind(null, request.id)} className="mt-3">
+              <p className="text-sm text-gray-500">Make a private link that only this customer can use to leave a review.</p>
+              <button type="submit" className="mt-3 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+                Create review link
+              </button>
+            </form>
+          )}
+          {review && !review.submitted_at && (
+            <>
+              <p className="mt-1 text-sm text-gray-500">Not answered yet. Send them this link:</p>
+              <ReviewLink url={`${origin}/review/${review.token}`} phone={request.phone} firstName={request.name.split(" ")[0]} />
+            </>
+          )}
+          {review?.submitted_at && (
+            <div className="mt-2">
+              <Stars rating={review.rating ?? 0} />
+              <p className="mt-1 text-gray-700">{review.body || "No comment."}</p>
+              <Link href="/admin/reviews" className="mt-2 inline-block text-sm text-brand hover:underline">
+                {review.approved ? "On the website" : "Waiting for approval"} →
+              </Link>
+            </div>
+          )}
+        </div>
       )}
 
       {showCloseForm && (

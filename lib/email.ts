@@ -54,3 +54,25 @@ export async function sendNewQuoteAlert(quote: NewQuoteAlert) {
 
   if (error) console.error("Email alert failed:", error);
 }
+
+// Lets you know a customer left a review, so you can approve it.
+export async function sendNewReviewAlert(review: { name: string; rating: number; body: string }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const to = process.env.NOTIFY_EMAIL;
+  if (!apiKey || !to) return;
+
+  const siteUrl = process.env.SITE_URL ?? "https://vanguard-bros.vercel.app";
+  const { error } = await new Resend(apiKey).emails.send({
+    from: process.env.EMAIL_FROM ?? "Vanguard Bros <onboarding@resend.dev>",
+    to,
+    subject: `New ${review.rating}-star review from ${review.name}`,
+    text: [
+      `${review.name} left a ${review.rating}-star review:`,
+      "",
+      review.body || "(no comment)",
+      "",
+      `Approve it so it shows on the site: ${siteUrl}/admin/reviews`,
+    ].join("\n"),
+  });
+  if (error) console.error("Review email failed:", error);
+}

@@ -7,7 +7,7 @@ export const site = {
   description:
     "Reliable lawn mowing, yard cleanups and seasonal care from a local crew that shows up on time.",
   serviceArea: "London Ontario and nearby areas",
-  phone: "(519) 868-7716",
+  phone: "(xxx) xxx-xxxx",
   email: "vanguardbros@gmail.com",
 
   // The logo. To change it, swap the file in /public or point these somewhere else.
